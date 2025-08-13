@@ -1,0 +1,44 @@
+trigger:
+  branches:
+    include:
+      - main
+      - feature/*
+
+
+pool:
+  name: VladimirPutinAgent
+
+stages:
+  - stage: terraformplan
+    displayName: terraform
+    jobs:
+      - job: planning
+        displayName: planning1
+        steps:
+          - task: TerraformInstaller@1
+            displayName: terrafrom Install
+            inputs:
+              terraformVersion: latest
+
+          - task: TerraformTask@5
+            inputs:
+              provider: 'azurerm'
+              command: 'init'
+              workingDirectory: '$(System.DefaultWorkingDirectory)/dev'
+              backendAzureRmUseEntraIdForAuthentication: false
+              backendServiceArm: 'serviceconnection1'
+              backendAzureRmResourceGroupName: 'nileshrg13'
+              backendAzureRmStorageAccountName: 'nileshstorage13'
+              backendAzureRmContainerName: 'containernilesh1'
+              backendAzureRmKey: 'terraform.tfstate'
+          - task: TerraformTask@5
+            displayName: terraform validate
+            inputs:
+              provider: azurerm
+              command: validate
+          - task: TerraformTask@5
+            displayName: terraform plan
+            inputs:
+              command: plan
+              provider: azurerm
+              environmentServiceNameAzureRM: serviceconnection1
